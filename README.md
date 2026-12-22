@@ -13,8 +13,31 @@ Java since 2020. Four years full-time (Dec 2022 – Nov 2026) on Spring Boot ser
 | `index.html` | The landing page: experience timeline, AI-in-production and backend case studies, independent projects, skills, contact. Self-contained, no build step. Light and dark themes (follows the system setting, with a toggle). |
 | `cobro-qr.html` | A live, working copy of the **Cobro QR · Uruguay** tool. Hosted here so the QR codes resolve to a public HTTPS URL (which the tool requires to work on other phones). |
 | `photolist/` | Short URL `/photolist` that redirects to the PhotoList LATAM live demo. |
+| `tests/` | Checks for all pages and for the Cobro QR payment links. See [tests/README.md](tests/README.md). |
 
-Static site, served directly by GitHub Pages from `main`. No framework, no build: open `index.html`, or run `python -m http.server 4173` locally.
+Static site, served directly by GitHub Pages from `main`: a push to `main` publishes it. No framework, no build.
+
+## Working on it
+
+```
+python -m http.server 4173   # then open http://localhost:4173
+node --test                  # Node 20+, nothing to install
+```
+
+- Each page is one self-contained file. Colors and fonts are CSS variables at the top of it; in `index.html` the light palette is listed twice (system setting and manual toggle), so change both.
+- A new section in `index.html` needs an `id`. To put it in the menu, add a link inside `#tabs`; the highlight follows by itself.
+- In `cobro-qr.html`, the link format is frozen because printed QR codes depend on it. New optional fields are fine; renaming or re-encoding is not.
+- Opened from disk (`file://`), `cobro-qr.html` asks for a public address: a QR with a local path would not work on another phone.
+
+### Interface references
+
+Three interactions are adapted from recordings in [Open UI](https://github.com/21ar/open-ui). Only the behavior and timing are reused, not code or assets. All of them switch off with "reduce motion".
+
+| Interaction | Reference |
+|---|---|
+| New theme grows out of the toggle as a circle | Snippets 059, Blinkit |
+| Copy confirmation hops up and stretches into a toast | Snippets 078, Duolingo |
+| Menu highlight slides to the current section | Snippets 047, Dropset (timing curve) |
 
 ## Independent projects
 

@@ -5,24 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Cobro QR · Uruguay</title>
 <meta name="description" content="Genera un QR para que te transfieran sin dictar el número de cuenta." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f2a900'/%3E%3Cpath d='M22 22h22v22H22zM56 22h22v22H56zM22 56h22v22H22zM56 56h9v9h-9zM69 69h9v9h-9z' fill='%2314181f'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-<!-- QR library (browser-side import, allowed CDN) -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<!-- QR library. The integrity hash stops the browser from running a modified file: this page shows bank details. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+  integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA=="
+  crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
   /* ---------- Design tokens ---------- */
   :root{
     --ink:#14181f;
     --paper:#f7f6f2;
     --surface:#ffffff;
-    --celeste:#3b7fc4;      /* restrained UY nod, used for structure/links */
+    --celeste:#2b67a2;      /* restrained UY nod, used for structure/links */
     --celeste-soft:#e8f1fa;
     --sol:#f2a900;          /* warm amber — the one bold accent (primary action) */
     --sol-ink:#3a2a00;
     --line:#e4e1d8;
-    --muted:#6b6f76;
-    --good:#1f8a52;
+    --muted:#5f636a;
+    --good:#1a7a48;
     --bad:#c0392b;
     --radius:16px;
     --shadow:0 1px 2px rgba(20,24,31,.05), 0 12px 30px -18px rgba(20,24,31,.35);
@@ -60,6 +63,13 @@
   .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
   .field label{font-size:13px;font-weight:600}
   .field .hint{font-size:12px;color:var(--muted)}
+  .field .hint.warn{color:#8a5f00}
+  .field .hint.ok{color:var(--good)}
+  .field .hint.err{color:var(--bad)}
+  input[aria-invalid="true"]{border-color:var(--bad)}
+  .more{border-top:1px solid var(--line);margin-top:4px;padding-top:14px}
+  .more summary{font-size:13px;font-weight:600;color:var(--celeste);cursor:pointer}
+  .more .field{margin:12px 0 0}
   input,select{
     font-family:var(--body);font-size:15px;color:var(--ink);
     background:var(--surface);border:1px solid var(--line);border-radius:10px;
@@ -80,28 +90,29 @@
     display:inline-block;padding:14px;background:#fff;border-radius:14px;
     box-shadow:0 0 0 4px var(--sol), 0 0 0 5px rgba(0,0,0,.04);
   }
-  .qr-frame img,.qr-frame canvas{display:block;width:208px;height:208px;image-rendering:pixelated}
+  .qr-frame img,.qr-frame canvas{display:block;width:208px;height:208px}
   .qr-empty{width:236px;height:236px;display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:14px;color:var(--muted);font-size:13px;padding:16px;text-align:center;margin:0 auto}
   .qr-actions{display:flex;gap:10px;margin-top:16px;justify-content:center;flex-wrap:wrap}
 
   .btn{
     border:1px solid var(--line);background:var(--surface);color:var(--ink);
-    border-radius:11px;padding:11px 15px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px
+    border-radius:11px;padding:11px 15px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:transform .12s
   }
+  .btn:active,.copy:active{transform:scale(.97)}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
   .btn:hover{border-color:#cfccc2}
   .btn-sol{background:var(--sol);border-color:var(--sol);color:var(--sol-ink)}
   .btn-sol:hover{filter:brightness(.97)}
   .btn-ghost{background:transparent;border-color:transparent;color:var(--celeste);padding-left:6px;padding-right:6px}
 
   .linkbox{display:flex;gap:8px;margin-top:14px}
+  .linkbox .btn{white-space:nowrap}
   .linkbox input{font-family:var(--mono);font-size:12px}
 
   .note{font-size:12.5px;color:var(--muted);margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
   .note b{color:var(--ink)}
   .banner{background:#fff7e6;border:1px solid #f3dca0;color:#5a4300;border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:16px}
   .banner b{color:#3a2a00}
-  .hint.warn{color:#9a6a00}
-  .hint.ok{color:var(--good)}
 
   /* ---------- Payer (cobro) view ---------- */
   .pay-body{min-height:100dvh;background:var(--paper);display:flex;align-items:flex-start;justify-content:center}
@@ -134,6 +145,7 @@
   .copy.ok{background:#eafaf0;border-color:#bfe8cf;color:var(--good)}
   .copy:hover{border-color:#cfccc2}
 
+  .copyall.ok{background:#eafaf0;border-color:#bfe8cf;color:var(--good)}
   .copyall{width:100%;margin-top:14px;justify-content:center}
   .steps{margin:20px 4px 0;padding:0;list-style:none;counter-reset:s}
   .steps li{counter-increment:s;display:flex;gap:11px;font-size:13.5px;color:var(--ink);padding:7px 0}
@@ -144,11 +156,26 @@
   .invalid{max-width:420px;margin:14vh auto;text-align:center;padding:0 20px}
   .invalid h1{font-size:22px;margin-bottom:8px}
 
+  /* copy confirmation: a small square hops up, then stretches into the toast */
+  .toast{position:fixed;z-index:40;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 32px);
+         padding:13px 22px;border-radius:14px;background:var(--ink);color:#fff;font-size:14.5px;font-weight:600;
+         opacity:0;transform:translateX(-50%);pointer-events:none}
+  .toast.show{opacity:1;animation:toast-in .6s ease-out}
+  .toast.hide{opacity:1;animation:toast-out .17s ease-in forwards}
+  @keyframes toast-in{
+    0%{transform:translate(-50%,90px);clip-path:inset(0 calc(50% - 21px) round 14px);color:transparent}
+    40%{transform:translate(-50%,-12px)}
+    65%{transform:translate(-50%,0);clip-path:inset(0 calc(50% - 21px) round 14px);color:transparent}
+    100%{transform:translate(-50%,0);clip-path:inset(0 0 round 14px)}
+  }
+  @keyframes toast-out{to{transform:translate(-50%,30px);opacity:0}}
+
   @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
   <main id="app"></main>
+  <div class="toast" id="toast" role="status"></div>
 
 <script>
 /* =========================================================================
@@ -158,7 +185,14 @@
    No backend, no storage. All state lives in the URL hash.
    ========================================================================= */
 
-/* ---- URL-safe base64 of UTF-8 JSON ---- */
+/* core:start ---------------------------------------------------------------
+   Pure rules: no DOM, no network. tests/ runs this exact block in Node, so
+   keep it self-contained. The payload format is frozen: QR codes that people
+   already printed must keep opening. See tests/README.md. */
+const FIELDS = ["titular","banco","cuenta","sucursal","moneda","alias","monto","concepto","nota"];
+const MAX_LENGTH = {titular:80, cuenta:40, sucursal:12, alias:60, monto:16, concepto:60, nota:140};
+
+/* URL-safe base64 of UTF-8 JSON */
 function encodePayload(obj){
   const json = JSON.stringify(obj);
   const b64 = btoa(unescape(encodeURIComponent(json)));
@@ -169,6 +203,38 @@ function decodePayload(s){
   const json = decodeURIComponent(escape(atob(b64)));
   return JSON.parse(json);
 }
+/* Known fields only, trimmed, no empty values. Links are untrusted input. */
+function cleanPayload(d){
+  const p={};
+  if(!d || typeof d!=="object") return p;
+  FIELDS.forEach(k=>{
+    const v=d[k];
+    if(typeof v!=="string" && typeof v!=="number") return;
+    const t=String(v).trim();
+    if(t) p[k]=t;
+  });
+  return p;
+}
+function isPayable(p){ return !!(p.cuenta || p.alias); }
+function isReady(p){ return !!p.titular && isPayable(p); }
+/* 1500 · 1.500 · 1500,50 · 1.500,50 · 1500.50 — and more than zero */
+function isAmount(s){
+  return /[1-9]/.test(s) &&
+    (/^([1-9]\d{0,2}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(s) || /^\d+\.\d{1,2}$/.test(s));
+}
+/* https, or plain http on this computer for development */
+function isPublicBase(b){
+  let u; try{ u=new URL(b); }catch(e){ return false; }
+  return u.protocol==="https:" ||
+    (u.protocol==="http:" && (u.hostname==="localhost" || u.hostname==="127.0.0.1"));
+}
+function buildLink(base,p){ return base.trim().replace(/#.*$/,"") + "#p=" + encodePayload(p); }
+/* null = no payment in this address. Chats often glue "." or ")" to a link: drop it. */
+function payloadFromHash(hash){
+  const m = hash.match(/[#&]p=([^&]+)/);
+  return m ? m[1].replace(/[^A-Za-z0-9_-]+$/,"") : null;
+}
+/* core:end */
 
 const BANKS = ["BROU","Itaú","Santander","Scotiabank","BBVA","HSBC","Banco Bandes",
                "Prex","Mi Dinero","OCA Blue","Otro"];
@@ -196,9 +262,24 @@ async function copyText(text){
   }
 }
 
+/* ---- toast ---- */
+let toastTimer;
+function say(text){
+  const t=document.getElementById("toast");
+  clearTimeout(toastTimer);
+  t.className="toast"; void t.offsetWidth; // restart the animation on repeated taps
+  t.textContent=text; t.className="toast show";
+  toastTimer=setTimeout(()=>{
+    t.className="toast hide";
+    toastTimer=setTimeout(()=>{ t.className="toast"; t.textContent=""; },200);
+  },4000);
+}
+const COPY_FAILED = "No se pudo copiar. Seleccioná el dato y copialo a mano.";
+
 /* =======================  GENERATOR VIEW  ======================= */
 function renderGenerator(){
   document.title = "Cobro QR · Generador";
+  document.body.classList.remove("pay-body");
   const app = document.getElementById("app");
   app.innerHTML = "";
 
@@ -229,45 +310,46 @@ function renderGenerator(){
   /* ----- left: form ----- */
   const form = el("div",{class:"panel pad"});
 
+  const field=(id,label,control,...extra)=>{
+    control.id=id;
+    return el("div",{class:"field"}, el("label",{for:id},label), control, ...extra);
+  };
   const fieldText=(key,label,opts={})=>{
     const inp=el("input",{
-      class: opts.mono?"mono":"", type: opts.type||"text",
-      inputmode: opts.inputmode||"text",
+      class: opts.mono?"mono":"", type:"text",
+      inputmode: opts.inputmode||"text", maxlength: MAX_LENGTH[key], autocomplete: opts.autocomplete||"off",
       placeholder: opts.ph||"", value: state[key],
-      "aria-label": label,
       oninput:e=>{ state[key]=e.target.value; refresh(); }
     });
-    return el("div",{class:"field"},
-      el("label",{},label),
-      inp,
-      opts.hint?el("span",{class:"hint"},opts.hint):""
-    );
+    const hint=opts.hint!==undefined ? el("span",{class:"hint",id:"hint-"+key},opts.hint) : null;
+    if(hint) inp.setAttribute("aria-describedby",hint.id);
+    return field("f-"+key,label,inp,...(hint?[hint]:[]));
   };
 
-  const bankSel = el("select",{"aria-label":"Banco",onchange:e=>{state.banco=e.target.value;refresh();}},
+  const bankSel = el("select",{onchange:e=>{state.banco=e.target.value;refresh();}},
     ...BANKS.map(b=>el("option",{value:b, ...(b===state.banco?{selected:"selected"}:{})},b)));
-  const curSel = el("select",{"aria-label":"Moneda",onchange:e=>{state.moneda=e.target.value;refresh();}},
+  const curSel = el("select",{onchange:e=>{state.moneda=e.target.value;refresh();}},
     el("option",{value:"UYU",selected:"selected"},"Pesos (UYU)"),
     el("option",{value:"USD"},"Dólares (USD)"));
 
   // Public address of the payer page — without it the QR can't work on phones.
   const baseInput = el("input",{class:"mono",type:"url",inputmode:"url",
-    placeholder:"https://tu-sitio.com/cobro-qr-uy.html", value: state.base,
-    "aria-label":"Dirección pública de la página",
+    placeholder:"https://tu-sitio.com/cobro-qr.html", value: state.base, "aria-describedby":"hint-base",
     oninput:e=>{ state.base=e.target.value; refresh(); }});
-  const baseMsg = el("div",{class:"hint"});
-  const publishBlock = ()=> el("div",{class:"field"},
-    el("label",{},"Dirección pública donde publicaste esta página"),
-    baseInput, baseMsg);
+  const baseMsg = el("div",{class:"hint",id:"hint-base"});
+  // Already right on a published page, so it stays folded unless it needs attention.
+  const publishBlock = el("details",{class:"more", ...(isPublicBase(state.base)?{}:{open:""})},
+    el("summary",{},"Dirección de la página de cobro"),
+    field("f-base","Dirección pública donde publicaste esta página",baseInput,baseMsg));
   const localBanner = el("div",{class:"banner"},
     el("b",{},"Abriste el archivo desde tu disco."),
     " Por eso el QR mostraría una ruta local (file:///C:/…) que no funciona en otros celulares y revela tu carpeta. Publicá esta misma página en un hosting gratuito y pegá su dirección abajo — ahí el QR funciona en cualquier teléfono.");
 
   form.append(
-    fieldText("titular","Titular de la cuenta",{ph:"Nombre y apellido"}),
+    fieldText("titular","Titular de la cuenta",{ph:"Nombre y apellido",autocomplete:"name"}),
     el("div",{class:"row2"},
-      el("div",{class:"field"}, el("label",{},"Banco / billetera"), bankSel),
-      el("div",{class:"field"}, el("label",{},"Moneda"), curSel)
+      field("f-banco","Banco / billetera",bankSel),
+      field("f-moneda","Moneda",curSel)
     ),
     el("div",{class:"row2"},
       fieldText("cuenta","Número de cuenta",{mono:true,inputmode:"numeric",ph:"110560606"}),
@@ -276,11 +358,11 @@ function renderGenerator(){
     fieldText("alias","Alias · celular (opcional)",{mono:true,inputmode:"tel",ph:"099 123 456",
       hint:"Si tenés el celular asociado a tu cuenta, es la vía más rápida: quien paga transfiere al número y su banco muestra tu nombre."}),
     el("div",{class:"row2"},
-      fieldText("monto","Monto (opcional)",{mono:true,inputmode:"decimal",ph:"445"}),
+      fieldText("monto","Monto (opcional)",{mono:true,inputmode:"decimal",ph:"1.500",hint:""}),
       fieldText("concepto","Concepto (opcional)",{ph:"Alquiler, seña, etc."})
     ),
     fieldText("nota","Mensaje para quien paga (opcional)",{ph:"Gracias 🙌"}),
-    publishBlock()
+    publishBlock
   );
   if(isLocal) form.prepend(localBanner);
 
@@ -288,21 +370,26 @@ function renderGenerator(){
   const qrFrame = el("div",{class:"qr-frame",id:"qrFrame"});
   const qrEmpty = el("div",{class:"qr-empty"},"Completá al menos el titular y la cuenta (o el alias) para generar el QR.");
   const linkInput = el("input",{readonly:"readonly","aria-label":"Link de cobro",value:""});
-  const copyLinkBtn = el("button",{class:"btn",onclick:async()=>{
-    if(!linkInput.value) return;
-    const ok=await copyText(linkInput.value);
-    copyLinkBtn.textContent = ok?"Copiado ✓":"Error";
-    setTimeout(()=>copyLinkBtn.textContent="Copiar link",1400);
-  }},"Copiar link");
-  const dlBtn = el("button",{class:"btn",onclick:downloadQR},"Descargar QR");
-  const previewBtn = el("button",{class:"btn btn-ghost",onclick:()=>{
-    if(linkInput.value) window.open(linkInput.value,"_blank");
+  const copyLink = async()=>{ say(await copyText(linkInput.value) ? "Link de cobro copiado" : COPY_FAILED); };
+  const copyLinkBtn = el("button",{class:"btn",type:"button",onclick:copyLink},"Copiar link");
+  const shareBtn = el("button",{class:"btn btn-sol",type:"button",onclick:async()=>{
+    if(navigator.share){
+      try{
+        await navigator.share({title:"Cobro QR", text:"Datos para transferirle a "+state.titular.trim(), url:linkInput.value});
+        return;
+      }catch(e){ if(e.name==="AbortError") return; } // closed by the user
+    }
+    copyLink();
+  }},"Compartir cobro");
+  const dlBtn = el("button",{class:"btn",type:"button",onclick:downloadQR},"Descargar QR");
+  const previewBtn = el("button",{class:"btn btn-ghost",type:"button",onclick:()=>{
+    window.open(linkInput.value,"_blank","noopener");
   }},"Ver como lo verá quien paga →");
 
   const stage = el("div",{class:"qr-stage"},
     el("div",{class:"qr-tile"},
       el("div",{id:"qrSlot"}, qrEmpty),
-      el("div",{class:"qr-actions"}, el("span",{class:"btn btn-sol",style:"pointer-events:none"},"Compartí este QR"), dlBtn),
+      el("div",{class:"qr-actions"}, shareBtn, dlBtn),
       el("div",{class:"linkbox"}, linkInput, copyLinkBtn),
       el("div",{style:"margin-top:8px;text-align:center"}, previewBtn),
       el("div",{class:"note",html:'<b>Importante.</b> Esto reemplaza el dictado del número, no auto-completa la app del banco. Quien paga abre su banco y pega los datos (o usa el alias). El cobro llega como una transferencia común.'})
@@ -314,29 +401,18 @@ function renderGenerator(){
   app.append(wrap);
 
   /* ----- live refresh ----- */
-  function currentPayload(){
-    const p={};
-    ["titular","banco","cuenta","sucursal","moneda","alias","monto","concepto","nota"].forEach(k=>{
-      if(state[k] && String(state[k]).trim()!=="") p[k]=String(state[k]).trim();
-    });
-    return p;
-  }
-  function isReady(p){ return p.titular && (p.cuenta || p.alias); }
-  function baseValid(){
-    const b=(state.base||"").trim();
-    return /^https?:\/\/.+/i.test(b) && !/^file:/i.test(b);
-  }
-  function buildUrl(p){
-    const base=(state.base||"").trim().replace(/#.*$/,"");
-    return base + "#p=" + encodePayload(p);
-  }
+  const slot=stage.querySelector("#qrSlot"), amountHint=form.querySelector("#hint-monto"), amountInput=form.querySelector("#f-monto");
+  function showInstead(text){ qrEmpty.textContent=text; slot.replaceChildren(qrEmpty); }
   function refresh(){
-    const p=currentPayload();
-    const slot=document.getElementById("qrSlot");
-    const dataOK=isReady(p), baseOK=baseValid();
+    const p=cleanPayload(state), base=state.base.trim();
+    const dataOK=isReady(p), amountOK=!p.monto||isAmount(p.monto), baseOK=isPublicBase(base);
+
+    amountHint.textContent = amountOK?"":"Escribilo como 1500, 1.500 o 1.500,50.";
+    amountHint.className = "hint err";
+    amountInput.setAttribute("aria-invalid",String(!amountOK));
 
     // address field feedback
-    if(!(state.base||"").trim()){
+    if(!base){
       baseMsg.textContent = isLocal
         ? "Publicá esta página (hosting gratis) y pegá su dirección, para que el QR funcione en cualquier celular."
         : "Pegá la dirección pública donde está publicada esta página.";
@@ -349,26 +425,37 @@ function renderGenerator(){
       baseMsg.className="hint ok";
     }
 
-    if(!dataOK || !baseOK){
-      slot.innerHTML="";
-      const e2=qrEmpty.cloneNode(true);
-      e2.textContent = !dataOK
-        ? "Completá al menos el titular y la cuenta (o el alias)."
-        : "Falta la dirección pública de la página para generar un QR que funcione en otros celulares.";
-      slot.append(e2);
-      linkInput.value=""; return;
-    }
-    const url=buildUrl(p);
-    linkInput.value=url;
-    slot.innerHTML=""; slot.append(qrFrame);
+    const linkOK=dataOK&&amountOK&&baseOK;
+    linkInput.value = linkOK ? buildLink(base,p) : "";
+    [shareBtn,copyLinkBtn,previewBtn].forEach(b=>{ b.disabled=!linkOK; });
+    dlBtn.disabled=true;
+    if(!linkOK) return showInstead(
+      !dataOK ? "Completá al menos el titular y la cuenta (o el alias)."
+      : !amountOK ? "Revisá el monto para generar el QR."
+      : "Falta la dirección pública de la página para generar un QR que funcione en otros celulares.");
+    if(typeof QRCode==="undefined") return showInstead("No se pudo cargar el generador de QR. El link de cobro funciona igual.");
     qrFrame.innerHTML="";
-    new QRCode(qrFrame,{text:url,width:208,height:208,correctLevel:QRCode.CorrectLevel.M,
-      colorDark:"#14181f",colorLight:"#ffffff"});
+    try{
+      // Drawn at 4x and shown at 208px: sharp on phones and in the downloaded file.
+      new QRCode(qrFrame,{text:linkInput.value,width:832,height:832,correctLevel:QRCode.CorrectLevel.M,
+        colorDark:"#14181f",colorLight:"#ffffff"});
+    }catch(e){ // the library throws when the text does not fit in a QR
+      return showInstead("Hay demasiados datos para un QR. Acortá el mensaje, o compartí el link.");
+    }
+    qrFrame.removeAttribute("title");
+    qrFrame.querySelectorAll("img").forEach(i=>{ i.alt="Código QR de cobro"; });
+    slot.replaceChildren(qrFrame);
+    dlBtn.disabled=false;
   }
   function downloadQR(){
     const cvs=qrFrame.querySelector("canvas");
-    if(!cvs){ return; }
-    const a=el("a",{}); a.download="cobro-qr.png"; a.href=cvs.toDataURL("image/png"); a.click();
+    if(!cvs) return;
+    // Scanners need a white margin of 4 modules around the code (at most 13% of its width here).
+    const pad=Math.ceil(cvs.width*.13), out=el("canvas",{width:cvs.width+2*pad,height:cvs.height+2*pad});
+    const ctx=out.getContext("2d");
+    ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,out.width,out.height);
+    ctx.drawImage(cvs,pad,pad);
+    const a=el("a",{}); a.download="cobro-qr.png"; a.href=out.toDataURL("image/png"); a.click();
   }
 
   refresh();
@@ -377,8 +464,8 @@ function renderGenerator(){
 /* =======================  PAYER (COBRO) VIEW  ======================= */
 function renderPayer(raw){
   let d;
-  try{ d=decodePayload(raw); }catch(e){ return renderInvalid(); }
-  if(!d || (!d.cuenta && !d.alias)) return renderInvalid();
+  try{ d=cleanPayload(decodePayload(raw)); }catch(e){ return renderInvalid(); }
+  if(!isPayable(d)) return renderInvalid();
 
   document.title = "Transferile a " + (d.titular||"…");
   document.body.classList.add("pay-body");
@@ -416,7 +503,7 @@ function renderPayer(raw){
         el("div",{class:"tag"},"Lo más rápido"),
         el("div",{class:"v",style:"text-align:left;margin-top:4px"}, d.alias)
       ),
-      copyChip(d.alias)
+      copyChip(d.alias,"Alias")
     ));
     cta.append(el("div",{class:"muted",style:"font-size:12px;margin-top:8px"},
       "En tu app, elegí transferir por celular y pegá este número. Tu banco mostrará el nombre del titular antes de confirmar."));
@@ -426,7 +513,8 @@ function renderPayer(raw){
   // account data rows
   const rows=el("div",{class:"rows"});
   const addRow=(k,v)=>{ if(!v) return; rows.append(el("div",{class:"datarow"},
-    el("span",{class:"k"},k), el("span",{class:"v"},v), copyChip(v))); };
+    el("span",{class:"k"},k), el("span",{class:"v"},v), copyChip(v,k))); };
+  if(d.monto) addRow("Monto", d.monto);
   addRow("Cuenta", d.cuenta);
   addRow("Sucursal", d.sucursal);
   addRow("Titular", d.titular);
@@ -442,8 +530,9 @@ function renderPayer(raw){
     d.monto?("Monto: "+curLabel+" "+d.monto):"",
     d.concepto?("Concepto: "+d.concepto):""
   ].filter(Boolean).join("\n");
-  const allBtn=el("button",{class:"btn copyall",onclick:async()=>{
+  const allBtn=el("button",{class:"btn copyall",type:"button",onclick:async()=>{
     const ok=await copyText(allText);
+    say(ok?"Todos los datos copiados":COPY_FAILED);
     allBtn.classList.toggle("ok",ok);
     allBtn.textContent = ok?"Datos copiados ✓":"Copiar todos los datos";
     setTimeout(()=>{allBtn.classList.remove("ok");allBtn.textContent="Copiar todos los datos";},1600);
@@ -466,9 +555,10 @@ function renderPayer(raw){
   app.append(wrap);
 }
 
-function copyChip(text){
-  const b=el("button",{class:"copy",onclick:async()=>{
+function copyChip(text,name){
+  const b=el("button",{class:"copy",type:"button","aria-label":"Copiar "+name.toLowerCase(),onclick:async()=>{
     const ok=await copyText(text);
+    say(ok?"Copiado: "+name.toLowerCase():COPY_FAILED);
     if(ok){ b.classList.add("ok"); b.textContent="Copiado ✓";
       setTimeout(()=>{b.classList.remove("ok");b.textContent="Copiar";},1300); }
   }},"Copiar");
@@ -476,6 +566,7 @@ function copyChip(text){
 }
 
 function renderInvalid(){
+  document.title = "Enlace de cobro inválido";
   document.body.classList.add("pay-body");
   document.getElementById("app").innerHTML="";
   document.getElementById("app").append(el("div",{class:"invalid"},
@@ -486,11 +577,13 @@ function renderInvalid(){
 }
 
 /* =======================  ROUTER  ======================= */
+let view;
 function route(){
-  const m = location.hash.match(/p=([^&]+)/);
-  if(m && m[1]) renderPayer(m[1]);
-  else renderGenerator();
+  const raw = payloadFromHash(location.hash);
+  if(raw!==null){ view="payer"; renderPayer(raw); }
+  else if(view!=="generator"){ view="generator"; renderGenerator(); } // keep a half-filled form
 }
+addEventListener("hashchange",route); // a second payment link opened in the same tab
 route();
 </script>
 </body>

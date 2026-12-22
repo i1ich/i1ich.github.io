@@ -47,34 +47,37 @@
     --display:"Bricolage Grotesque", system-ui, sans-serif;
     --body:"Inter", system-ui, sans-serif;
     --mono:"JetBrains Mono", ui-monospace, monospace;
+    --sun:block; --moon:none; /* theme button shows the theme you switch to */
     color-scheme:dark;
   }
   @media (prefers-color-scheme: light){
     :root:not([data-theme="dark"]){
       --paper:#f7f6f2; --ink-2:#f3f1ec; --surface:#ffffff; --surface-2:#f4f2ec;
       --text:#14181f; --text-2:#333a45; --muted:#5b6472; --faint:#646c79;
-      --celeste:#2f6fae; --celeste-soft:#e3eef9;
+      --celeste:#2b67a2; --celeste-soft:#e3eef9;
       --sol-text:#9a6600; --sol-ink:#2e2100;
       --line:#e4e1d9; --line-2:#d5d1c6; --line-3:#bdb8ab;
       --chip:rgba(0,0,0,.025); --nav-bg:rgba(247,246,242,.82);
       --glow-a:rgba(242,169,0,.14); --glow-b:rgba(47,111,174,.08);
       --demo-a:#fbfaf7; --demo-b:#f3f1ec; --demo-i:#ebe8e0;
-      --good:#1e8a52;
+      --good:#1a7a48;
       --shadow:0 1px 2px rgba(0,0,0,.05), 0 20px 50px -30px rgba(0,0,0,.25);
+      --sun:none; --moon:block;
       color-scheme:light;
     }
   }
   :root[data-theme="light"]{
     --paper:#f7f6f2; --ink-2:#f3f1ec; --surface:#ffffff; --surface-2:#f4f2ec;
     --text:#14181f; --text-2:#333a45; --muted:#5b6472; --faint:#646c79;
-    --celeste:#2f6fae; --celeste-soft:#e3eef9;
+    --celeste:#2b67a2; --celeste-soft:#e3eef9;
     --sol-text:#9a6600; --sol-ink:#2e2100;
     --line:#e4e1d9; --line-2:#d5d1c6; --line-3:#bdb8ab;
     --chip:rgba(0,0,0,.025); --nav-bg:rgba(247,246,242,.82);
     --glow-a:rgba(242,169,0,.14); --glow-b:rgba(47,111,174,.08);
     --demo-a:#fbfaf7; --demo-b:#f3f1ec; --demo-i:#ebe8e0;
-    --good:#1e8a52;
+    --good:#1a7a48;
     --shadow:0 1px 2px rgba(0,0,0,.05), 0 20px 50px -30px rgba(0,0,0,.25);
+    --sun:none; --moon:block;
     color-scheme:light;
   }
 
@@ -97,8 +100,12 @@
   .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
   .eyebrow{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--sol-text)}
   .muted{color:var(--muted)}
+  main:focus{outline:none}
   :focus-visible{outline:3px solid var(--sol);outline-offset:3px;border-radius:8px}
   [id]{scroll-margin-top:72px}
+  @media(max-width:760px){[id]{scroll-margin-top:112px}}
+  .skip{position:absolute;left:12px;top:-60px;z-index:30;background:var(--sol);color:#3a2a00;font-weight:700;padding:10px 16px;border-radius:10px}
+  .skip:focus{top:10px}
 
   /* ---------- Nav ---------- */
   nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
@@ -114,7 +121,27 @@
   .nav-cta:hover{filter:brightness(1.04);background:var(--sol)!important}
   .theme-btn{border:0;background:none;cursor:pointer;display:grid;place-items:center;font-family:inherit}
   .theme-btn svg{width:18px;height:18px}
-  @media(max-width:760px){.nav-links a.hide-sm{display:none}}
+  .theme-btn .sun{display:var(--sun)}
+  .theme-btn .moon{display:var(--moon)}
+  /* section links with a pill that slides to the section on screen */
+  .tabs{position:relative;display:flex;gap:4px}
+  .tabs a{position:relative}
+  .tabs a[aria-current]{color:var(--text)}
+  .pill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:9px;background:var(--surface);
+        box-shadow:inset 0 0 0 1px var(--line-2);opacity:0;pointer-events:none;
+        transition:transform .42s cubic-bezier(.25,.1,.25,1),width .42s cubic-bezier(.25,.1,.25,1),opacity .2s}
+  @media(max-width:760px){
+    .nav-in{height:auto;flex-wrap:wrap;gap:6px 10px;padding-top:9px;padding-bottom:7px}
+    .nav-links{display:contents}
+    .brand{margin-right:auto}
+    .tabs{order:3;width:100%;overflow-x:auto;scrollbar-width:none}
+    .tabs::-webkit-scrollbar{display:none}
+    .tabs a{flex:1 0 auto;text-align:center;padding:6px 10px}
+    .tabs a:focus-visible{outline-offset:-3px}
+  }
+  /* new theme grows out of the button as a circle (script below) */
+  ::view-transition{pointer-events:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 
   /* ---------- Hero ---------- */
   header.hero{padding:70px 0 34px}
@@ -132,8 +159,10 @@
   .pitch b{color:var(--text);font-weight:600}
   .cta-row{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
   .btn{display:inline-flex;align-items:center;gap:9px;border-radius:12px;padding:13px 20px;font-size:15px;font-weight:600;
-       border:1px solid var(--line-2);background:var(--surface);color:var(--text);transition:transform .12s,border-color .12s}
+       border:1px solid var(--line-2);background:var(--surface);color:var(--text);transition:transform .12s,border-color .12s;
+       font-family:inherit;line-height:inherit;cursor:pointer}
   .btn:hover{transform:translateY(-2px);border-color:var(--line-3)}
+  .btn:active,.lnk:active{transform:scale(.97)}
   .btn-sol{background:var(--sol);border-color:var(--sol);color:#3a2a00}
   .btn-sol:hover{filter:brightness(1.04);border-color:var(--sol)}
   .btn svg{width:18px;height:18px;flex:0 0 auto}
@@ -205,7 +234,7 @@
        border:1px solid var(--line);border-radius:7px;padding:5px 9px}
   .card-cta{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
   .lnk{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;padding:9px 14px;border-radius:10px;
-       border:1px solid var(--line-2);background:var(--ink-2);transition:border-color .12s}
+       border:1px solid var(--line-2);background:var(--ink-2);transition:border-color .12s,transform .12s}
   .lnk:hover{border-color:var(--line-3)}
   .lnk.go{background:var(--sol);border-color:var(--sol);color:#3a2a00}
   .lnk svg{width:15px;height:15px}
@@ -224,7 +253,7 @@
   /* skills */
   .skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
   .skill{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
-  .skill h4{margin:0 0 10px;font-family:var(--display);font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--sol-text)}
+  .skill h3{margin:0 0 10px;font-size:14px;font-weight:700;line-height:1.6;letter-spacing:.04em;text-transform:uppercase;color:var(--sol-text)}
   .skill ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:7px}
   .skill li{font-size:13px;color:var(--text-2);background:var(--chip);border:1px solid var(--line);border-radius:7px;padding:5px 9px}
   .skill li.key{border-color:var(--sol);color:var(--text)}
@@ -236,6 +265,20 @@
   .foot-links{display:flex;gap:12px;justify-content:center;margin-top:26px;flex-wrap:wrap}
   .copy{margin-top:40px;font-size:12.5px;color:var(--faint);font-family:var(--mono)}
 
+  /* copy confirmation: a small square hops up, then stretches into the toast */
+  .toast{position:fixed;z-index:40;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));max-width:calc(100vw - 32px);
+         padding:13px 22px;border-radius:14px;background:var(--text);color:var(--paper);font-size:14.5px;font-weight:600;
+         opacity:0;transform:translateX(-50%);pointer-events:none}
+  .toast.show{opacity:1;animation:toast-in .6s ease-out}
+  .toast.hide{opacity:1;animation:toast-out .17s ease-in forwards}
+  @keyframes toast-in{
+    0%{transform:translate(-50%,90px);clip-path:inset(0 calc(50% - 21px) round 14px);color:transparent}
+    40%{transform:translate(-50%,-12px)}
+    65%{transform:translate(-50%,0);clip-path:inset(0 calc(50% - 21px) round 14px);color:transparent}
+    100%{transform:translate(-50%,0);clip-path:inset(0 0 round 14px)}
+  }
+  @keyframes toast-out{to{transform:translate(-50%,30px);opacity:0}}
+
   @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 <script>
@@ -244,17 +287,22 @@
 </script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<nav>
+<nav aria-label="Main">
   <div class="nav-in">
     <a class="brand" href="#top"><span class="mark">iD</span> Ilia&nbsp;Doinikov</a>
     <div class="nav-links">
-      <a href="#experience" class="hide-sm">Experience</a>
-      <a href="#ai" class="hide-sm">AI</a>
-      <a href="#work" class="hide-sm">Projects</a>
-      <a href="#skills" class="hide-sm">Skills</a>
-      <button class="theme-btn" id="theme-btn" type="button" aria-label="Toggle light/dark theme" title="Toggle theme">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+      <div class="tabs" id="tabs">
+        <span class="pill" aria-hidden="true"></span>
+        <a href="#experience">Experience</a>
+        <a href="#ai">AI</a>
+        <a href="#work">Projects</a>
+        <a href="#skills">Skills</a>
+      </div>
+      <button class="theme-btn" id="theme-btn" type="button" aria-label="Toggle light/dark theme">
+        <svg aria-hidden="true" class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+        <svg aria-hidden="true" class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
       </button>
       <a href="#contact" class="nav-cta">Get in touch</a>
     </div>
@@ -262,6 +310,7 @@
 </nav>
 
 <a id="top"></a>
+<main id="main" tabindex="-1">
 <header class="hero">
   <div class="wrap">
     <div class="hero-grid">
@@ -274,17 +323,17 @@
         <p class="pitch">Backend engineer working with Java <b>since 2020</b>. Four years full-time (Dec 2022 – Nov 2026) building and operating Spring Boot services for a <b>Caterpillar laboratory platform</b> with a distributed US team, where I also built the team's <b>AI tooling</b>: MCP integrations, pull-request review bots and AI analysis of alarms and logs. I own features end to end, from the API contract to production, and I ship my own LLM products with evaluation gates in CI.</p>
         <div class="cta-row">
           <a class="btn btn-sol" href="https://www.linkedin.com/in/ilia-doinikov-d" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452z"/></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452z"/></svg>
             LinkedIn
           </a>
           <a class="btn" href="https://github.com/i1ich" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49l-.01-1.7c-2.78.62-3.37-1.21-3.37-1.21-.46-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.86.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.94 9.94 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9l-.01 2.81c0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49l-.01-1.7c-2.78.62-3.37-1.21-3.37-1.21-.46-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.86.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.94 9.94 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9l-.01 2.81c0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>
             GitHub
           </a>
         </div>
       </div>
 
-      <aside class="id-card" aria-label="Current role">
+      <aside class="id-card" aria-label="Current status">
         <div class="now">
           <div class="k">Now</div>
           <div class="t">Available for a new role</div>
@@ -516,11 +565,11 @@
           </div>
           <div class="card-cta">
             <a class="lnk go" href="https://i1ich.github.io/photolist" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M9 7h8v8"/></svg>
               Live demo
             </a>
             <a class="lnk" href="https://github.com/i1ich/photolist-latam" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49l-.01-1.7c-2.78.62-3.37-1.21-3.37-1.21-.46-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.86.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.94 9.94 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9l-.01 2.81c0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49l-.01-1.7c-2.78.62-3.37-1.21-3.37-1.21-.46-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.86.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.94 9.94 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9l-.01 2.81c0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>
               Source + README
             </a>
           </div>
@@ -604,7 +653,7 @@
         </div>
         <div class="card-cta">
           <a class="lnk go" href="./cobro-qr.html" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M9 7h8v8"/></svg>
             Open the tool
           </a>
         </div>
@@ -622,48 +671,50 @@
     </div>
     <div class="skill-grid">
       <div class="skill">
-        <h4>Languages</h4>
+        <h3>Languages</h3>
         <ul><li class="key">Java 8–21</li><li>TypeScript</li><li>Python</li><li>SQL</li></ul>
       </div>
       <div class="skill">
-        <h4>Backend</h4>
+        <h3>Backend</h3>
         <ul><li class="key">Spring Boot</li><li>Spring Web</li><li>Spring Data JPA</li><li>Hibernate</li><li>jOOQ</li><li>Bean Validation</li><li>Actuator</li><li>Maven</li></ul>
       </div>
       <div class="skill">
-        <h4>APIs &amp; architecture</h4>
+        <h3>APIs &amp; architecture</h3>
         <ul><li class="key">REST API design</li><li>OpenAPI contract-first + codegen</li><li>Microservices</li><li>Serverless</li><li>Event-driven</li><li>DLQ</li><li>OAuth 2.0</li></ul>
       </div>
       <div class="skill">
-        <h4>Data</h4>
+        <h3>Data</h3>
         <ul><li class="key">PostgreSQL (Aurora)</li><li>Flyway</li><li>CDC (Debezium)</li><li>Apache Kafka</li><li>Kafka Streams</li><li>Read replicas</li><li>Query performance</li><li>DynamoDB</li></ul>
       </div>
       <div class="skill">
-        <h4>Cloud &amp; operations</h4>
+        <h3>Cloud &amp; operations</h3>
         <ul><li class="key">AWS Lambda</li><li>API Gateway</li><li>RDS</li><li>S3</li><li>SNS</li><li>SSM</li><li>CloudWatch</li><li>AWS CDK</li><li>Blue-green deployment</li></ul>
       </div>
       <div class="skill">
-        <h4>Testing &amp; delivery</h4>
+        <h3>Testing &amp; delivery</h3>
         <ul><li>JUnit 5</li><li>Cucumber / BDD</li><li>RestAssured</li><li>Integration testing</li><li>GitHub Actions</li><li>Docker</li><li>Code review</li></ul>
       </div>
       <div class="skill">
-        <h4>AI / LLM</h4>
+        <h3>AI / LLM</h3>
         <ul><li class="key">Claude API</li><li>OpenAI API (vision)</li><li>MCP servers</li><li>Structured output + validation</li><li>Eval gates in CI</li><li>LangGraph</li><li>LangChain</li><li>Ollama</li></ul>
       </div>
       <div class="skill">
-        <h4>AI-native delivery</h4>
+        <h3>AI-native delivery</h3>
         <ul><li class="key">Claude Code</li><li>Codex</li><li>Cursor</li><li>Copilot CLI</li><li>Custom Claude skills</li></ul>
       </div>
       <div class="skill">
-        <h4>Frontend</h4>
+        <h3>Frontend</h3>
         <ul><li>React</li><li>TypeScript</li><li>Vite</li><li>PWA</li></ul>
       </div>
       <div class="skill">
-        <h4>Languages spoken</h4>
+        <h3>Languages spoken</h3>
         <ul><li>English (fluent)</li><li>Russian (native)</li><li>Spanish (beginner)</li></ul>
       </div>
     </div>
   </div>
 </section>
+
+</main>
 
 <footer id="contact">
   <div class="wrap">
@@ -672,15 +723,19 @@
     <p>Available now for senior backend and applied AI roles, remote (UTC-3, full US overlap), contract or full-time. Email or LinkedIn are the fastest ways to reach me.</p>
     <div class="foot-links">
       <a class="btn btn-sol" href="mailto:ilia.doinikov.00@gmail.com">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
         ilia.doinikov.00@gmail.com
       </a>
+      <button class="btn" id="copy-email" type="button" data-copy="ilia.doinikov.00@gmail.com">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>
+        Copy email
+      </button>
       <a class="btn" href="https://www.linkedin.com/in/ilia-doinikov-d" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452z"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452z"/></svg>
         LinkedIn
       </a>
       <a class="btn" href="https://github.com/i1ich" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49l-.01-1.7c-2.78.62-3.37-1.21-3.37-1.21-.46-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.86.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.94 9.94 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9l-.01 2.81c0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49l-.01-1.7c-2.78.62-3.37-1.21-3.37-1.21-.46-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.86.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.94 9.94 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9l-.01 2.81c0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>
         GitHub
       </a>
     </div>
@@ -688,14 +743,76 @@
   </div>
 </footer>
 
+<div class="toast" id="toast" role="status"></div>
+
 <script>
+  /* Theme: the new theme grows out of the button as a circle. */
   (function(){
     var root=document.documentElement, btn=document.getElementById("theme-btn");
+    var light=matchMedia("(prefers-color-scheme: light)"), calm=matchMedia("(prefers-reduced-motion: reduce)");
+    var chosen=root.getAttribute("data-theme"); /* kept here: a transition updates the page a frame later */
+    function current(){return chosen||(light.matches?"light":"dark");}
+    function label(){btn.setAttribute("aria-label","Switch to "+(current()==="light"?"dark":"light")+" theme");}
     btn.addEventListener("click",function(){
-      var cur=root.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
-      var next=cur==="light"?"dark":"light";
-      root.setAttribute("data-theme",next);
+      var next=current()==="light"?"dark":"light";
+      chosen=next;label();
+      function apply(){root.setAttribute("data-theme",next);}
       try{localStorage.setItem("theme",next);}catch(e){}
+      if(!document.startViewTransition||calm.matches)return apply();
+      var b=btn.getBoundingClientRect(), x=b.left+b.width/2, y=b.top+b.height/2;
+      var r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+      document.startViewTransition(apply).ready.then(function(){
+        root.animate({clipPath:["circle(0 at "+x+"px "+y+"px)","circle("+r+"px at "+x+"px "+y+"px)"]},
+          {duration:450,easing:"cubic-bezier(.42,0,.58,1)",pseudoElement:"::view-transition-new(root)"});
+      }).catch(function(){}); /* skipped by a faster second click: the theme is already applied */
+    });
+    light.addEventListener("change",label);
+    label();
+  })();
+
+  /* Nav: mark the section on screen and slide the pill to its link. */
+  (function(){
+    var tabs=document.getElementById("tabs"), pill=tabs.querySelector(".pill");
+    var links=[].slice.call(tabs.querySelectorAll("a")), blocks=document.querySelectorAll("main > section, footer");
+    var root=document.documentElement, active, queued=false;
+    function place(){
+      pill.style.opacity=active?1:0;
+      if(active){pill.style.width=active.offsetWidth+"px";pill.style.transform="translateX("+active.offsetLeft+"px)";}
+    }
+    function update(){
+      queued=false;
+      var id="";
+      blocks.forEach(function(b){if(b.getBoundingClientRect().top<=innerHeight*.35)id=b.id;});
+      if(scrollY>0&&innerHeight+scrollY>=root.scrollHeight-2)id="contact"; /* the footer is too short to reach the line */
+      var next=links.filter(function(a){return a.hash==="#"+id;})[0];
+      if(next===active)return;
+      if(active)active.removeAttribute("aria-current");
+      if(next)next.setAttribute("aria-current","location");
+      active=next;place();
+    }
+    function queue(){if(!queued){queued=true;requestAnimationFrame(update);}}
+    addEventListener("scroll",queue,{passive:true});
+    addEventListener("resize",function(){place();queue();});
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);
+    update();
+  })();
+
+  /* Copy email. */
+  (function(){
+    var btn=document.getElementById("copy-email"), toast=document.getElementById("toast"), timer;
+    function say(text){
+      clearTimeout(timer);
+      toast.className="toast";void toast.offsetWidth; /* restart the animation on repeated clicks */
+      toast.textContent=text;toast.className="toast show";
+      timer=setTimeout(function(){
+        toast.className="toast hide";
+        timer=setTimeout(function(){toast.className="toast";toast.textContent="";},200);
+      },4000);
+    }
+    btn.addEventListener("click",function(){
+      var text=btn.getAttribute("data-copy");
+      Promise.resolve().then(function(){return navigator.clipboard.writeText(text);})
+        .then(function(){say("Email copied");},function(){say("Couldn't copy. Email: "+text);});
     });
   })();
 </script>

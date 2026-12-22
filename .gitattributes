@@ -1,0 +1,2 @@
+# Vectors are compared byte for byte in CI
+tests/vectors/*.jsonl text eol=lf

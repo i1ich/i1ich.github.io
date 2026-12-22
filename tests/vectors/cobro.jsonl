@@ -1,0 +1,76 @@
+{"op":"encode","in":{"titular":"Ana Pérez","banco":"BROU","cuenta":"110560606","moneda":"UYU"},"out":"eyJ0aXR1bGFyIjoiQW5hIFDDqXJleiIsImJhbmNvIjoiQlJPVSIsImN1ZW50YSI6IjExMDU2MDYwNiIsIm1vbmVkYSI6IlVZVSJ9","tags":["plain"]}
+{"op":"encode","in":{"titular":"José Ñandú 🙌","banco":"BROU","cuenta":"110560606","moneda":"UYU","nota":"¡Gracias! “ok”"},"out":"eyJ0aXR1bGFyIjoiSm9zw6kgw5FhbmTDuiDwn5mMIiwiYmFuY28iOiJCUk9VIiwiY3VlbnRhIjoiMTEwNTYwNjA2IiwibW9uZWRhIjoiVVlVIiwibm90YSI6IsKhR3JhY2lhcyEg4oCcb2vigJ0ifQ","tags":["unicode"]}
+{"op":"encode","in":{"titular":"Ana Pérez","banco":"BROU","cuenta":"110560606","moneda":"UYU","nota":"???>>>~~~ÿÿÿ"},"out":"eyJ0aXR1bGFyIjoiQW5hIFDDqXJleiIsImJhbmNvIjoiQlJPVSIsImN1ZW50YSI6IjExMDU2MDYwNiIsIm1vbmVkYSI6IlVZVSIsIm5vdGEiOiI_Pz8-Pj5-fn7Dv8O_w78ifQ","tags":["url-alphabet"]}
+{"op":"encode","in":{"titular":"Ana Pérez","banco":"BROU","cuenta":"110560606","moneda":"UYU","nota":"a"},"out":"eyJ0aXR1bGFyIjoiQW5hIFDDqXJleiIsImJhbmNvIjoiQlJPVSIsImN1ZW50YSI6IjExMDU2MDYwNiIsIm1vbmVkYSI6IlVZVSIsIm5vdGEiOiJhIn0","tags":["padding"]}
+{"op":"encode","in":{"titular":"Ana Pérez","banco":"BROU","cuenta":"110560606","moneda":"UYU","nota":"ab"},"out":"eyJ0aXR1bGFyIjoiQW5hIFDDqXJleiIsImJhbmNvIjoiQlJPVSIsImN1ZW50YSI6IjExMDU2MDYwNiIsIm1vbmVkYSI6IlVZVSIsIm5vdGEiOiJhYiJ9","tags":["padding"]}
+{"op":"encode","in":{"titular":"Ana Pérez","banco":"BROU","cuenta":"110560606","moneda":"UYU","nota":"abc"},"out":"eyJ0aXR1bGFyIjoiQW5hIFDDqXJleiIsImJhbmNvIjoiQlJPVSIsImN1ZW50YSI6IjExMDU2MDYwNiIsIm1vbmVkYSI6IlVZVSIsIm5vdGEiOiJhYmMifQ","tags":["padding"]}
+{"op":"encode","in":{"titular":"Ana Pérez","banco":"BROU","cuenta":"110560606","moneda":"UYU","nota":"línea 1\nlínea 2 \\ \"x\" & #p=1"},"out":"eyJ0aXR1bGFyIjoiQW5hIFDDqXJleiIsImJhbmNvIjoiQlJPVSIsImN1ZW50YSI6IjExMDU2MDYwNiIsIm1vbmVkYSI6IlVZVSIsIm5vdGEiOiJsw61uZWEgMVxubMOtbmVhIDIgXFwgXCJ4XCIgJiAjcD0xIn0","tags":["escaping"]}
+{"op":"amount","in":"1","out":true,"tags":["whole"]}
+{"op":"amount","in":"445","out":true,"tags":["whole"]}
+{"op":"amount","in":"1500","out":true,"tags":["whole"]}
+{"op":"amount","in":"1.500","out":true,"tags":["thousands"]}
+{"op":"amount","in":"12.345.678","out":true,"tags":["thousands"]}
+{"op":"amount","in":"1500,5","out":true,"tags":["comma-cents"]}
+{"op":"amount","in":"1.500,50","out":true,"tags":["comma-cents"]}
+{"op":"amount","in":"0,50","out":true,"tags":["comma-cents"]}
+{"op":"amount","in":"1500.50","out":true,"tags":["dot-cents"]}
+{"op":"amount","in":"1500.5","out":true,"tags":["dot-cents"]}
+{"op":"amount","in":"","out":false,"tags":["empty"]}
+{"op":"amount","in":"0","out":false,"tags":["zero"]}
+{"op":"amount","in":"0,00","out":false,"tags":["zero"]}
+{"op":"amount","in":"0.00","out":false,"tags":["zero"]}
+{"op":"amount","in":"abc","out":false,"tags":["not-a-number"]}
+{"op":"amount","in":"$ 500","out":false,"tags":["not-a-number"]}
+{"op":"amount","in":"-5","out":false,"tags":["not-a-number"]}
+{"op":"amount","in":"1e5","out":false,"tags":["not-a-number"]}
+{"op":"amount","in":"1 500","out":false,"tags":["not-a-number"]}
+{"op":"amount","in":"٣","out":false,"tags":["not-a-number"]}
+{"op":"amount","in":"1,500.50","out":false,"tags":["wrong-separator"]}
+{"op":"amount","in":"1,500","out":false,"tags":["wrong-separator"]}
+{"op":"amount","in":"1,2,3","out":false,"tags":["wrong-separator"]}
+{"op":"amount","in":"1.50.000","out":false,"tags":["bad-group"]}
+{"op":"amount","in":"1500.000","out":false,"tags":["bad-group"]}
+{"op":"amount","in":"0.500","out":false,"tags":["bad-group"]}
+{"op":"amount","in":"1.500.50","out":false,"tags":["bad-group"]}
+{"op":"amount","in":".5","out":false,"tags":["bad-group"]}
+{"op":"amount","in":"5.","out":false,"tags":["bad-group"]}
+{"op":"amount","in":"5,","out":false,"tags":["bad-group"]}
+{"op":"amount","in":",5","out":false,"tags":["bad-group"]}
+{"op":"amount","in":"1,505","out":false,"tags":["bad-group"]}
+{"op":"clean","in":null,"out":{"payload":{},"payable":false,"ready":false},"tags":["not-an-object"]}
+{"op":"clean","in":5,"out":{"payload":{},"payable":false,"ready":false},"tags":["not-an-object"]}
+{"op":"clean","in":"abc","out":{"payload":{},"payable":false,"ready":false},"tags":["not-an-object"]}
+{"op":"clean","in":[],"out":{"payload":{},"payable":false,"ready":false},"tags":["not-an-object"]}
+{"op":"clean","in":{},"out":{"payload":{},"payable":false,"ready":false},"tags":["empty"]}
+{"op":"clean","in":{"titular":"value of titular","banco":"value of banco","cuenta":"value of cuenta","sucursal":"value of sucursal","moneda":"value of moneda","alias":"value of alias","monto":"value of monto","concepto":"value of concepto","nota":"value of nota"},"out":{"payload":{"titular":"value of titular","banco":"value of banco","cuenta":"value of cuenta","sucursal":"value of sucursal","moneda":"value of moneda","alias":"value of alias","monto":"value of monto","concepto":"value of concepto","nota":"value of nota"},"payable":true,"ready":true},"tags":["all-fields"]}
+{"op":"clean","in":{"titular":"  Ana  ","cuenta":" 1 ","nota":"   "},"out":{"payload":{"titular":"Ana","cuenta":"1"},"payable":true,"ready":true},"tags":["trim"]}
+{"op":"clean","in":{"titular":"Ana","cuenta":110560606},"out":{"payload":{"titular":"Ana","cuenta":"110560606"},"payable":true,"ready":true},"tags":["number"]}
+{"op":"clean","in":{"titular":"Ana","cuenta":{"a":1},"alias":["x"],"monto":true,"nota":null},"out":{"payload":{"titular":"Ana"},"payable":false,"ready":false},"tags":["wrong-type"]}
+{"op":"clean","in":{"titular":"Ana","alias":"099123456","extra":"x"},"out":{"payload":{"titular":"Ana","alias":"099123456"},"payable":true,"ready":true},"tags":["unknown-field"]}
+{"op":"clean","in":{"cuenta":"1"},"out":{"payload":{"cuenta":"1"},"payable":true,"ready":false},"tags":["no-holder"]}
+{"op":"clean","in":{"titular":"Ana"},"out":{"payload":{"titular":"Ana"},"payable":false,"ready":false},"tags":["no-account"]}
+{"op":"base","in":"https://i1ich.github.io/cobro-qr.html","out":true,"tags":["https"]}
+{"op":"base","in":"http://localhost:4173/cobro-qr.html","out":true,"tags":["development"]}
+{"op":"base","in":"http://127.0.0.1/x","out":true,"tags":["development"]}
+{"op":"base","in":"http://example.com/x","out":false,"tags":["insecure"]}
+{"op":"base","in":"http://localhost.example.com/x","out":false,"tags":["insecure"]}
+{"op":"base","in":"file:///C:/x.html","out":false,"tags":["local-file"]}
+{"op":"base","in":"javascript:alert(1)","out":false,"tags":["script"]}
+{"op":"base","in":"","out":false,"tags":["empty"]}
+{"op":"base","in":"example.com","out":false,"tags":["no-scheme"]}
+{"op":"base","in":"https://","out":false,"tags":["no-host"]}
+{"op":"hash","in":"","out":null,"tags":["none"]}
+{"op":"hash","in":"#","out":null,"tags":["none"]}
+{"op":"hash","in":"#p=","out":null,"tags":["none"]}
+{"op":"hash","in":"#top","out":null,"tags":["none"]}
+{"op":"hash","in":"#xp=abc","out":null,"tags":["none"]}
+{"op":"hash","in":"#p=ab-_9","out":"ab-_9","tags":["plain"]}
+{"op":"hash","in":"#a=1&p=abc&b=2","out":"abc","tags":["extra-params"]}
+{"op":"hash","in":"#p=abc.","out":"abc","tags":["glued-text"]}
+{"op":"hash","in":"#p=abc).","out":"abc","tags":["glued-text"]}
+{"op":"hash","in":"#p=abc==","out":"abc","tags":["glued-text"]}
+{"op":"hash","in":"#p=%%%","out":"","tags":["garbage"]}
+{"op":"link","in":{"base":"https://example.com/c.html","payload":{"titular":"Ana Pérez","banco":"BROU","cuenta":"110560606","moneda":"UYU"}},"out":"https://example.com/c.html#p=eyJ0aXR1bGFyIjoiQW5hIFDDqXJleiIsImJhbmNvIjoiQlJPVSIsImN1ZW50YSI6IjExMDU2MDYwNiIsIm1vbmVkYSI6IlVZVSJ9","tags":["link"]}
+{"op":"link","in":{"base":" https://example.com/c.html ","payload":{"titular":"Ana Pérez","banco":"BROU","cuenta":"110560606","moneda":"UYU"}},"out":"https://example.com/c.html#p=eyJ0aXR1bGFyIjoiQW5hIFDDqXJleiIsImJhbmNvIjoiQlJPVSIsImN1ZW50YSI6IjExMDU2MDYwNiIsIm1vbmVkYSI6IlVZVSJ9","tags":["link"]}
+{"op":"link","in":{"base":"https://example.com/c.html#top","payload":{"titular":"Ana Pérez","banco":"BROU","cuenta":"110560606","moneda":"UYU"}},"out":"https://example.com/c.html#p=eyJ0aXR1bGFyIjoiQW5hIFDDqXJleiIsImJhbmNvIjoiQlJPVSIsImN1ZW50YSI6IjExMDU2MDYwNiIsIm1vbmVkYSI6IlVZVSJ9","tags":["link"]}
+{"op":"link","in":{"base":"https://example.com/c.html?a=1#p=old","payload":{"titular":"Ana Pérez","banco":"BROU","cuenta":"110560606","moneda":"UYU"}},"out":"https://example.com/c.html?a=1#p=eyJ0aXR1bGFyIjoiQW5hIFDDqXJleiIsImJhbmNvIjoiQlJPVSIsImN1ZW50YSI6IjExMDU2MDYwNiIsIm1vbmVkYSI6IlVZVSJ9","tags":["link"]}
