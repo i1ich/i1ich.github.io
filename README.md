@@ -45,6 +45,8 @@ Three interactions are adapted from recordings in [Open UI](https://github.com/2
 - **LeaseLens**: LLM analysis of rental contracts with a golden-set evaluation gate in CI (at least 80% recall, zero invented quotes); timing-out endpoint redesigned as an async job.
 - **Guardia** (in progress): LangGraph agent for incident triage on CloudWatch alarms, with read-only tools, redaction, token budgets and a DynamoDB checkpointer on AWS Lambda.
 - **Event integration platform**: Apache Kafka, Kafka Streams (exactly-once v2), Debezium CDC, Avro with Schema Registry, retry topics, DLQ and replay; end-to-end tests on Testcontainers.
+- **[mate-ledger](https://github.com/i1ich/mate-ledger)** (learning project): simulated payments core with a double-entry ledger, idempotent payment API, signed webhooks and bank reconciliation. Java 21, Spring Boot, PostgreSQL, Go.
+- **[chivito-cluster](https://github.com/i1ich/chivito-cluster)** (learning project): Spring Boot services on a local Kubernetes cluster, with CPU and queue-lag autoscaling compared under load. Helm, Argo CD, KEDA, Prometheus, Grafana.
 - **Cobro QR · Uruguay**: zero-backend tool to get paid without dictating an account number. [Open it](https://i1ich.github.io/cobro-qr.html).
 
 ## Contact

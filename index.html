@@ -641,6 +641,59 @@
         </div>
       </article>
 
+      <!-- mate-ledger -->
+      <article class="card">
+        <span class="flag">Learning project</span>
+        <h3>mate-ledger</h3>
+        <div class="sub"><b>Payments core built from scratch</b>, with a simulated bank: no real money moves.</div>
+        <ul>
+          <li>Double-entry ledger where PostgreSQL itself rejects unbalanced entries, edits to the journal and duplicate postings.</li>
+          <li>Idempotent payment API and account locking: 20 parallel payments against money for 10, exactly 10 succeed.</li>
+          <li>Go service delivers signed webhooks from an outbox with retries, dead letters and replay; reconciliation finds every kind of planted bank error.</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Java 21</span>
+          <span class="tag">Spring Boot</span>
+          <span class="tag">PostgreSQL</span>
+          <span class="tag">Go</span>
+          <span class="tag">Outbox</span>
+          <span class="tag">Testcontainers</span>
+        </div>
+        <div class="card-cta">
+          <a class="lnk" href="https://github.com/i1ich/mate-ledger" target="_blank" rel="noopener">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49l-.01-1.7c-2.78.62-3.37-1.21-3.37-1.21-.46-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.86.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.94 9.94 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9l-.01 2.81c0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>
+            Source + README
+          </a>
+        </div>
+      </article>
+
+      <!-- chivito-cluster -->
+      <article class="card">
+        <span class="flag">Learning project</span>
+        <h3>chivito-cluster</h3>
+        <div class="sub"><b>Spring Boot services on a local Kubernetes cluster</b>: autoscaling, self-healing and GitOps under a load test.</div>
+        <ul>
+          <li>Compared two autoscalers at 500 orders per minute: p95 latency was 1.0–1.3 s with a CPU-based HPA and 0.41 s with KEDA on queue lag, at the cost of 0.15% failed requests.</li>
+          <li>Argo CD keeps the cluster equal to Git: manual changes are reverted, and a broken release leaves the old pods serving.</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">Kubernetes</span>
+          <span class="tag">Helm</span>
+          <span class="tag">Argo CD</span>
+          <span class="tag">KEDA</span>
+          <span class="tag">Prometheus</span>
+          <span class="tag">Grafana</span>
+          <span class="tag">Redis Streams</span>
+          <span class="tag">k6</span>
+        </div>
+        <div class="card-cta">
+          <a class="lnk" href="https://github.com/i1ich/chivito-cluster" target="_blank" rel="noopener">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49l-.01-1.7c-2.78.62-3.37-1.21-3.37-1.21-.46-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.86.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.94 9.94 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9l-.01 2.81c0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>
+            Source + README
+          </a>
+        </div>
+      </article>
+
       <!-- Cobro QR -->
       <article class="card">
         <span class="flag">Try it</span>
@@ -672,7 +725,7 @@
     <div class="skill-grid">
       <div class="skill">
         <h3>Languages</h3>
-        <ul><li class="key">Java 8–21</li><li>TypeScript</li><li>Python</li><li>SQL</li></ul>
+        <ul><li class="key">Java 8–21</li><li>TypeScript</li><li>Python</li><li>Go</li><li>SQL</li></ul>
       </div>
       <div class="skill">
         <h3>Backend</h3>
@@ -684,15 +737,15 @@
       </div>
       <div class="skill">
         <h3>Data</h3>
-        <ul><li class="key">PostgreSQL (Aurora)</li><li>Flyway</li><li>CDC (Debezium)</li><li>Apache Kafka</li><li>Kafka Streams</li><li>Read replicas</li><li>Query performance</li><li>DynamoDB</li></ul>
+        <ul><li class="key">PostgreSQL (Aurora)</li><li>Flyway</li><li>CDC (Debezium)</li><li>Apache Kafka</li><li>Kafka Streams</li><li>Read replicas</li><li>Query performance</li><li>DynamoDB</li><li>Redis Streams</li></ul>
       </div>
       <div class="skill">
         <h3>Cloud &amp; operations</h3>
-        <ul><li class="key">AWS Lambda</li><li>API Gateway</li><li>RDS</li><li>S3</li><li>SNS</li><li>SSM</li><li>CloudWatch</li><li>AWS CDK</li><li>Blue-green deployment</li></ul>
+        <ul><li class="key">AWS Lambda</li><li>API Gateway</li><li>RDS</li><li>S3</li><li>SNS</li><li>SSM</li><li>CloudWatch</li><li>AWS CDK</li><li>Blue-green deployment</li><li>Kubernetes</li><li>Helm</li><li>Argo CD</li><li>KEDA</li><li>Prometheus</li><li>Grafana</li></ul>
       </div>
       <div class="skill">
         <h3>Testing &amp; delivery</h3>
-        <ul><li>JUnit 5</li><li>Cucumber / BDD</li><li>RestAssured</li><li>Integration testing</li><li>GitHub Actions</li><li>Docker</li><li>Code review</li></ul>
+        <ul><li>JUnit 5</li><li>Cucumber / BDD</li><li>RestAssured</li><li>Integration testing</li><li>Testcontainers</li><li>k6</li><li>GitHub Actions</li><li>Docker</li><li>Code review</li></ul>
       </div>
       <div class="skill">
         <h3>AI / LLM</h3>
